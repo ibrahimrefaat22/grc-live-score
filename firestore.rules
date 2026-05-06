@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Helper Functions ───────────────────────────────────────────
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && getUserData().role == 'admin' && getUserData().disabled != true;
+    }
+
+    function isJudge() {
+      return isAuthenticated() && getUserData().role == 'judge' && getUserData().disabled != true;
+    }
+
+    function isAdminOrJudge() {
+      return isAdmin() || isJudge();
+    }
+
+    // ─── Users Collection ───────────────────────────────────────────
+    match /users/{userId} {
+      // Admin can read/write all users
+      allow read, write: if isAdmin();
+      // Users can only read their own document
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // ─── Scores Collection ──────────────────────────────────────────
+    match /scores/{competition}/categories/{category}/teams/{teamId} {
+      // Public scoreboard can read team scores (no auth needed)
+      allow read: if true;
+      // Only authenticated judges/admins can write
+      allow write: if isAdminOrJudge();
+
+      // Missions subcollection
+      match /missions/{missionId} {
+        allow read: if true;
+        allow write: if isAdminOrJudge();
+      }
+    }
+
+    // ─── Audit Log ──────────────────────────────────────────────────
+    match /auditLog/{logId} {
+      allow read, write: if isAdmin();
+      allow create: if isAdminOrJudge();
+    }
+  }
+}

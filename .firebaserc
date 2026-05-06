@@ -1,0 +1,18 @@
+{
+  "projects": {
+    "default": "grc-live-score"
+  },
+  "targets": {
+    "grc-live-score": {
+      "hosting": {
+        "score": [
+          "grc-live-score"
+        ],
+        "qr": [
+          "grc-attendance-3a712"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
