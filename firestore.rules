@@ -1,8 +1,12 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ─── Helper Functions ───────────────────────────────────────────
+    // ═══════════════════════════════════════════════════════════
+    // HELPER FUNCTIONS
+    // ═══════════════════════════════════════════════════════════
+
     function isAuthenticated() {
       return request.auth != null;
     }
@@ -32,7 +36,6 @@ service cloud.firestore {
       return isAdmin() || isJudge();
     }
 
-    // Judge can only write to their assigned competition/category
     function isAssignedJudge(compId, catId) {
       return isJudge()
         && getUserData().assignedCompetition != null
@@ -43,15 +46,65 @@ service cloud.firestore {
       return isAdmin() || isAssignedJudge(compId, catId);
     }
 
-    // ─── Users Collection ───────────────────────────────────────────
+    function isValidTeam() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['academyName', 'teamName', 'membersCount'])
+        && data.academyName is string
+        && data.academyName.size() > 0
+        && data.academyName.size() <= 200
+        && data.teamName is string
+        && data.teamName.size() > 0
+        && data.teamName.size() <= 200
+        && data.membersCount is int
+        && data.membersCount > 0
+        && data.membersCount <= 500;
+    }
+
+    function isValidAttendance() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['teamId', 'teamName', 'academyName', 'isManager'])
+        && data.teamId is string
+        && data.teamId.size() > 0
+        && data.teamName is string
+        && data.academyName is string
+        && data.isManager is bool;
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // USERS — shared by both sites
+    // ═══════════════════════════════════════════════════════════
     match /users/{userId} {
-      // Users can read their own document
       allow read: if isAuthenticated() && request.auth.uid == userId;
-      // Admin can read/write all users
       allow read, write: if isAdmin();
     }
 
-    // ─── Scores Collection ──────────────────────────────────────────
+    // ═══════════════════════════════════════════════════════════
+    // QR ATTENDANCE SYSTEM
+    // ═══════════════════════════════════════════════════════════
+
+    match /teams/{teamId} {
+      // Scanner needs to read without auth
+      allow read: if true;
+      allow create: if isAdmin() && isValidTeam();
+      allow update: if isAdmin() && isValidTeam();
+      allow delete: if isAdmin();
+    }
+
+    match /attendance/{recordId} {
+      // Only admins can read
+      allow read: if isAdmin();
+      // Scanner creates records without auth
+      allow create: if isValidAttendance();
+      // No updates ever
+      allow update: if false;
+      // Only admins can delete
+      allow delete: if isAdmin();
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // LIVE SCORE SYSTEM
+    // ═══════════════════════════════════════════════════════════
+
     match /scores/{compId} {
       allow read: if true;
 
@@ -59,12 +112,9 @@ service cloud.firestore {
         allow read: if true;
 
         match /teams/{teamId} {
-          // Public can read (for scoreboard)
           allow read: if true;
-          // Admin or assigned judge can write
           allow create, update, delete: if canWriteScores(compId, catId);
 
-          // Missions subcollection
           match /missions/{missionId} {
             allow read: if true;
             allow create, update, delete: if canWriteScores(compId, catId);
@@ -73,12 +123,16 @@ service cloud.firestore {
       }
     }
 
-    // ─── Audit Log ──────────────────────────────────────────────────
     match /auditLog/{logId} {
-      // Admin or Judge can create audit entries
       allow create: if isActiveUser();
-      // Only admin can read and delete
       allow read, delete: if isAdmin();
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // DENY EVERYTHING ELSE
+    // ═══════════════════════════════════════════════════════════
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
