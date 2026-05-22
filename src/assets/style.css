@@ -2744,3 +2744,299 @@ a:hover {
     max-height: calc(100vh - 80px);
   }
 }
+/* =========================================
+   31. Portfolio Login Showcase — Scoring
+   ========================================= */
+.score-portfolio-layout {
+  width: 100%;
+  max-width: 1180px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(380px, 440px);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.score-showcase {
+  background:
+    radial-gradient(circle at top right, rgba(99, 102, 241, 0.18), transparent 35%),
+    linear-gradient(135deg, rgba(26, 31, 46, 0.96) 0%, rgba(17, 24, 39, 0.98) 55%, rgba(11, 13, 20, 1) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 36px 32px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.score-showcase::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.02) 30%, transparent 60%);
+  pointer-events: none;
+}
+
+.score-showcase-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  background: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: var(--accent-hover);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.score-showcase-title {
+  font-size: 42px;
+  line-height: 1.1;
+  font-weight: 900;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+  letter-spacing: -1px;
+  max-width: 700px;
+}
+
+.score-showcase-subtitle {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin-bottom: 26px;
+  max-width: 760px;
+  line-height: 1.8;
+}
+
+.score-showcase-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.score-showcase-btn {
+  width: 100%;
+  min-height: 48px;
+  font-weight: 700;
+}
+
+.score-demo-note {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+
+.score-demo-note strong {
+  color: var(--text-primary);
+}
+
+.score-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.score-feature-card {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 18px 16px;
+  transition: transform var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.score-feature-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-light);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.score-feature-icon {
+  font-size: 24px;
+  margin-bottom: 10px;
+  line-height: 1;
+}
+
+.score-feature-card h3 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.score-feature-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.score-tech-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.score-tech-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.score-login-card {
+  max-width: none;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.score-login-card form {
+  width: 100%;
+}
+
+.score-login-info-box {
+  background: rgba(99, 102, 241, 0.08);
+  border: 1px solid rgba(99, 102, 241, 0.18);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 22px;
+  text-align: left;
+}
+
+.score-login-divider {
+  position: relative;
+  text-align: center;
+  margin: 22px 0 18px;
+}
+
+.score-login-divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--border);
+  transform: translateY(-50%);
+}
+
+.score-login-divider span {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  padding: 0 12px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.score-login-quick-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.score-login-quick-actions .btn {
+  flex: 1;
+  min-width: 140px;
+}
+
+@media (max-width: 1100px) {
+  .score-portfolio-layout {
+    grid-template-columns: 1fr;
+    max-width: 760px;
+  }
+
+  .score-showcase-title {
+    font-size: 34px;
+  }
+
+  .score-showcase-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .score-login-card {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .login-wrapper {
+    padding: 16px;
+  }
+
+  .score-showcase {
+    padding: 24px 18px;
+  }
+
+  .score-showcase-title {
+    font-size: 28px;
+  }
+
+  .score-showcase-subtitle {
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  .score-feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .score-login-quick-actions {
+    flex-direction: column;
+  }
+
+  .score-login-quick-actions .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .score-showcase {
+    padding: 20px 16px;
+  }
+
+  .score-showcase-title {
+    font-size: 24px;
+  }
+
+  .score-showcase-badge {
+    font-size: 11px;
+    padding: 7px 12px;
+  }
+
+  .score-feature-card {
+    padding: 14px;
+  }
+
+  .score-tech-pill {
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+}

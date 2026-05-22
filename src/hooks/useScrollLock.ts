@@ -1,17 +1,28 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useUI } from '../context/UIContext';
 
 /**
  * Locks body scroll when `isLocked` is true.
- * Automatically unlocks on unmount or when `isLocked` becomes false.
+ * Uses refs to avoid unnecessary effect re-runs.
  */
-export function useScrollLock(isLocked: boolean) {
+export function useScrollLock(isLocked: boolean): void {
   const { lockScroll, unlockScroll } = useUI();
 
+  const lockRef = useRef(lockScroll);
+  const unlockRef = useRef(unlockScroll);
+
   useEffect(() => {
-    if (isLocked) {
-      lockScroll();
-      return () => unlockScroll();
-    }
-  }, [isLocked, lockScroll, unlockScroll]);
+    lockRef.current = lockScroll;
+    unlockRef.current = unlockScroll;
+  }, [lockScroll, unlockScroll]);
+
+  useEffect(() => {
+    if (!isLocked) return;
+
+    lockRef.current();
+
+    return () => {
+      unlockRef.current();
+    };
+  }, [isLocked]);
 }

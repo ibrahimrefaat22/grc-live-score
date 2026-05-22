@@ -1,43 +1,89 @@
-import { useMemo } from 'react';
-import { doc, collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { useMemo, useCallback } from 'react';
+import {
+  doc,
+  collection,
+  addDoc,
+  serverTimestamp,
+  type CollectionReference,
+  type DocumentReference,
+} from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { sanitizeId } from '../constants/competitions';
+import type { AuditData } from '../types/competition';
 
-interface AuditData {
-  judgeName: string;
-  judgeId: string;
-  competition: string;
-  category: string;
-  teamName: string;
-  oldScore?: number | null;
-  newScore?: number | null;
-  action: string;
-  mission?: number | string;
-  tab?: string;
-  winnerName?: string;
+// ═══════════════════════════════════════
+// Return type
+// ═══════════════════════════════════════
+export interface UseScoreDataReturn {
+  compId: string;
+  catId: string;
+  getTeamRef: (teamId: string) => DocumentReference;
+  getMissionRef: (teamId: string, missionId: string) => DocumentReference;
+  getMissionsCollection: (teamId: string) => CollectionReference;
+  getTeamsCollection: () => CollectionReference;
+  logAudit: (data: AuditData) => Promise<void>;
 }
 
-export function useScoreData(competition: string, category: string) {
+// ═══════════════════════════════════════
+// Hook
+// Single source of truth for Firestore paths
+// ═══════════════════════════════════════
+export function useScoreData(
+  competition: string,
+  category: string
+): UseScoreDataReturn {
   const compId = useMemo(() => sanitizeId(competition), [competition]);
   const catId = useMemo(() => sanitizeId(category), [category]);
 
-  const getTeamRef = (teamId: string) =>
-    doc(db, 'scores', compId, 'categories', catId, 'teams', teamId);
+  const getTeamRef = useCallback(
+    (teamId: string): DocumentReference =>
+      doc(db, 'scores', compId, 'categories', catId, 'teams', teamId),
+    [compId, catId]
+  );
 
-  const getMissionRef = (teamId: string, missionId: string) =>
-    doc(db, 'scores', compId, 'categories', catId, 'teams', teamId, 'missions', missionId);
+  const getMissionRef = useCallback(
+    (teamId: string, missionId: string): DocumentReference =>
+      doc(
+        db,
+        'scores',
+        compId,
+        'categories',
+        catId,
+        'teams',
+        teamId,
+        'missions',
+        missionId
+      ),
+    [compId, catId]
+  );
 
-  const getMissionsCollection = (teamId: string) =>
-    collection(db, 'scores', compId, 'categories', catId, 'teams', teamId, 'missions');
+  const getMissionsCollection = useCallback(
+    (teamId: string): CollectionReference =>
+      collection(
+        db,
+        'scores',
+        compId,
+        'categories',
+        catId,
+        'teams',
+        teamId,
+        'missions'
+      ),
+    [compId, catId]
+  );
 
-  const getTeamsCollection = () =>
-    collection(db, 'scores', compId, 'categories', catId, 'teams');
+  const getTeamsCollection = useCallback(
+    (): CollectionReference =>
+      collection(db, 'scores', compId, 'categories', catId, 'teams'),
+    [compId, catId]
+  );
 
-  const logAudit = (data: AuditData) =>
-    addDoc(collection(db, 'auditLog'), {
+  const logAudit = useCallback(async (data: AuditData): Promise<void> => {
+    await addDoc(collection(db, 'auditLog'), {
       ...data,
       timestamp: serverTimestamp(),
     });
+  }, []);
 
   return {
     compId,

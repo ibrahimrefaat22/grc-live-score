@@ -1,13 +1,16 @@
 {
   "name": "grc-live-score",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "preview": "vite preview",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "deploy": "npm run build && firebase deploy --only hosting:score",
+    "deploy:hosting": "npm run build && firebase deploy --only hosting:score",
+    "deploy:rules": "firebase deploy --only firestore:rules"
   },
   "dependencies": {
     "firebase": "^12.12.1",

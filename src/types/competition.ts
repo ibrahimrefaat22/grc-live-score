@@ -1,6 +1,3 @@
-// ═══════════════════════════════════════
-// Criterion Types
-// ═══════════════════════════════════════
 export interface Criterion {
   label: string;
   max: number;
@@ -22,10 +19,9 @@ export interface CompetitionTab {
   criteria: Criterion[];
 }
 
-// ═══════════════════════════════════════
-// Competition Criteria Types
-// ═══════════════════════════════════════
+// ── Discriminated Union with 'kind' ──
 export interface StandardCriteria {
+  kind: 'standard';
   missions: number;
   maxPerMission: number;
   hasTiebreaker?: boolean;
@@ -35,24 +31,24 @@ export interface StandardCriteria {
 }
 
 export interface TabsCriteria {
-  type: 'tabs';
+  kind: 'tabs';
   tabs: CompetitionTab[];
 }
 
 export interface BilliardsCriteria {
-  type: 'billiards';
+  kind: 'billiards';
 }
 
 export interface RampRushCriteria {
-  type: 'ramp_rush';
+  kind: 'ramp_rush';
 }
 
 export interface TugOfWarCriteria {
-  type: 'tug_of_war';
+  kind: 'tug_of_war';
 }
 
 export interface LineRacersCriteria {
-  type: 'line_racers';
+  kind: 'line_racers';
 }
 
 export type CompetitionCriteria =
@@ -63,36 +59,33 @@ export type CompetitionCriteria =
   | TugOfWarCriteria
   | LineRacersCriteria;
 
-// ═══════════════════════════════════════
-// User Types
-// ═══════════════════════════════════════
+// ── Users ──
+export type UserRole = 'admin' | 'judge';
+
 export interface UserProfile {
   uid: string;
-  role: 'admin' | 'judge';
+  role: UserRole;
   name: string;
   email?: string;
   disabled?: boolean;
   assignedCompetition?: string;
   assignedCategory?: string;
   assignedRound?: number;
-  createdAt?: any;
+  createdAt?: unknown;
   createdBy?: string;
 }
 
-// ═══════════════════════════════════════
-// Team & Score Types
-// ═══════════════════════════════════════
+// ── Teams ──
 export interface TeamData {
   id: string;
   teamName: string;
   teamNumber?: string;
   score?: number | null;
-  lastUpdated?: any;
+  lastUpdated?: unknown;
   updatedBy?: string;
-  missions?: any;
   map1Score?: number | null;
   map2Score?: number | null;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface MissionData {
@@ -101,7 +94,7 @@ export interface MissionData {
   total?: number;
   locked?: boolean;
   updatedBy?: string;
-  lastUpdated?: any;
+  lastUpdated?: unknown;
 }
 
 export interface AuditEntry {
@@ -117,33 +110,36 @@ export interface AuditEntry {
   mission?: number | string;
   tab?: string;
   winnerName?: string;
-  timestamp?: any;
+  timestamp?: {
+    toDate: () => Date;
+    seconds?: number;
+  };
 }
 
-// ═══════════════════════════════════════
-// Match Records
-// ═══════════════════════════════════════
+// ── Match Records ──
+export interface BilliardsStats {
+  ballsPocketed: number;
+  eightBall: boolean;
+  timeRemaining: number;
+  penalties: {
+    earlyEightBall: string;
+    excessiveContact: string;
+    manualInterference: string;
+    blockOpponent: string;
+  };
+}
+
 export interface BilliardsMatch {
   matchId: string;
   round: string;
   team1Id: string;
   team1Name: string;
   team1Score: number;
-  team1Stats: {
-    ballsPocketed: number;
-    eightBall: boolean;
-    timeRemaining: number;
-    penalties: {
-      earlyEightBall: string;
-      excessiveContact: string;
-      manualInterference: string;
-      blockOpponent: string;
-    };
-  };
+  team1Stats: BilliardsStats;
   team2Id: string;
   team2Name: string;
   team2Score: number;
-  team2Stats: BilliardsMatch['team1Stats'];
+  team2Stats: BilliardsStats;
   judgeId: string;
   judgeName: string;
   localTime: number;
@@ -178,4 +174,18 @@ export interface LineRacersMatch {
   judgeId: string;
   judgeName: string;
   localTime: number;
+}
+
+export interface AuditData {
+  judgeName: string;
+  judgeId: string;
+  competition: string;
+  category: string;
+  teamName: string;
+  oldScore?: number | null;
+  newScore?: number | null;
+  action: string;
+  mission?: number | string;
+  tab?: string;
+  winnerName?: string;
 }

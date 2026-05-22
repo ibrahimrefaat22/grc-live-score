@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { onAuthStateChanged, signOut as firebaseSignOut } from 'firebase/auth';
 import type { User } from 'firebase/auth';
@@ -13,34 +13,31 @@ interface AuthContextType {
   logout: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createContext<AuthContextType | null>(null);
 
-export const AuthProvider = ({ children }: { children: ReactNode }) => {
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
-    let unsubscribeDoc: Unsubscribe | undefined;
+    let unsubDoc: Unsubscribe | undefined;
 
-    const unsubscribeAuth = onAuthStateChanged(auth, (firebaseUser: User | null) => {
-      if (unsubscribeDoc) {
-        unsubscribeDoc();
-        unsubscribeDoc = undefined;
-      }
+    const unsubAuth = onAuthStateChanged(auth, (firebaseUser: User | null) => {
+      unsubDoc?.();
+      unsubDoc = undefined;
 
       if (!firebaseUser) {
-        setUser(null);
-        setLoading(false);
+        if (mountedRef.current) { setUser(null); setLoading(false); }
         return;
       }
 
-      const userDocRef = doc(db, 'users', firebaseUser.uid);
-
-      unsubscribeDoc = onSnapshot(
-        userDocRef,
-        (docSnap) => {
-          const data = docSnap.data();
-          if (!docSnap.exists() || data?.disabled === true) {
+      unsubDoc = onSnapshot(
+        doc(db, 'users', firebaseUser.uid),
+        (snapshot) => {
+          if (!mountedRef.current) return;
+          const data = snapshot.data();
+          if (!snapshot.exists() || data?.disabled === true) {
             firebaseSignOut(auth).catch(console.error);
             setUser(null);
           } else {
@@ -49,24 +46,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           setLoading(false);
         },
         (error) => {
-          console.error('User doc listener error:', error);
-          setLoading(false);
+          console.error('[AuthContext] User doc error:', error);
+          if (mountedRef.current) { setUser(null); setLoading(false); }
         }
       );
+    }, (error) => {
+      console.error('[AuthContext] Auth error:', error);
+      if (mountedRef.current) { setUser(null); setLoading(false); }
     });
 
     return () => {
-      unsubscribeAuth();
-      if (unsubscribeDoc) unsubscribeDoc();
+      mountedRef.current = false;
+      unsubAuth();
+      unsubDoc?.();
     };
   }, []);
 
   const logout = useCallback(async () => {
-    try {
-      await firebaseSignOut(auth);
-    } catch (err) {
-      console.error('Logout error:', err);
-    }
+    try { await firebaseSignOut(auth); }
+    catch (err) { console.error('[AuthContext] Logout error:', err); }
   }, []);
 
   return (
@@ -74,10 +72,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       {children}
     </AuthContext.Provider>
   );
-};
+}
 
-export const useAuth = () => {
+export function useAuth(): AuthContextType {
   const context = useContext(AuthContext);
-  if (!context) throw new Error('useAuth must be used within an AuthProvider');
+  if (!context) throw new Error('useAuth must be used within AuthProvider');
   return context;
-};
+}

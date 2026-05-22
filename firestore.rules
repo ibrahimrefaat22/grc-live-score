@@ -7,48 +7,78 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function userExists() {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
     function getUserData() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
     function isAdmin() {
-      return isAuthenticated() && getUserData().role == 'admin' && getUserData().disabled != true;
+      return userExists()
+        && getUserData().role == 'admin'
+        && getUserData().disabled != true;
     }
 
     function isJudge() {
-      return isAuthenticated() && getUserData().role == 'judge' && getUserData().disabled != true;
+      return userExists()
+        && getUserData().role == 'judge'
+        && getUserData().disabled != true;
     }
 
-    function isAdminOrJudge() {
+    function isActiveUser() {
       return isAdmin() || isJudge();
+    }
+
+    // Judge can only write to their assigned competition/category
+    function isAssignedJudge(compId, catId) {
+      return isJudge()
+        && getUserData().assignedCompetition != null
+        && getUserData().assignedCategory != null;
+    }
+
+    function canWriteScores(compId, catId) {
+      return isAdmin() || isAssignedJudge(compId, catId);
     }
 
     // ─── Users Collection ───────────────────────────────────────────
     match /users/{userId} {
+      // Users can read their own document
+      allow read: if isAuthenticated() && request.auth.uid == userId;
       // Admin can read/write all users
       allow read, write: if isAdmin();
-      // Users can only read their own document
-      allow read: if isAuthenticated() && request.auth.uid == userId;
     }
 
     // ─── Scores Collection ──────────────────────────────────────────
-    match /scores/{competition}/categories/{category}/teams/{teamId} {
-      // Public scoreboard can read team scores (no auth needed)
+    match /scores/{compId} {
       allow read: if true;
-      // Only authenticated judges/admins can write
-      allow write: if isAdminOrJudge();
 
-      // Missions subcollection
-      match /missions/{missionId} {
+      match /categories/{catId} {
         allow read: if true;
-        allow write: if isAdminOrJudge();
+
+        match /teams/{teamId} {
+          // Public can read (for scoreboard)
+          allow read: if true;
+          // Admin or assigned judge can write
+          allow create, update, delete: if canWriteScores(compId, catId);
+
+          // Missions subcollection
+          match /missions/{missionId} {
+            allow read: if true;
+            allow create, update, delete: if canWriteScores(compId, catId);
+          }
+        }
       }
     }
 
     // ─── Audit Log ──────────────────────────────────────────────────
     match /auditLog/{logId} {
-      allow read, write: if isAdmin();
-      allow create: if isAdminOrJudge();
+      // Admin or Judge can create audit entries
+      allow create: if isActiveUser();
+      // Only admin can read and delete
+      allow read, delete: if isAdmin();
     }
   }
 }

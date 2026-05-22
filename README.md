@@ -1,73 +1,63 @@
-# React + TypeScript + Vite
+# 🏆 GRC Live Score — Competition Scoring Platform
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Real-time judging and scoring platform for programming and robotics competitions.
+Built with React, TypeScript, and Firebase.
 
-Currently, two official plugins are available:
+🔗 **Live Demo:** [https://grc-live-score.web.app](https://grc-live-score.web.app)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Live Scoreboard** — Real-time score updates via Firestore for public viewers
+- **Role-Based Access** — Admin and Judge roles with Firebase Authentication
+- **Judge Panel** — Dedicated scoring workflows per competition type
+- **Admin Dashboard** — Manage judges, teams, scores, audit logs, and mission locks
+- **Multiple Competition Types:**
+  - Standard (Web, Python, Scratch, Mobile, Cyber Shield)
+  - Expo (GRC EXPO with rounds + poster + submission)
+  - Match-Based (Billiards, Tug of War, Sumo Arena)
+  - Track-Based (Line Racers, F1 Racing)
+  - Ramp Rush
+  - GO DIVE (ROV)
+- **Offline Support** — Firestore IndexedDB persistence
+- **Audit Trail** — Every score change is logged with judge name, timestamps, and old/new values
+- **Bulk Import** — Import teams from Excel files
+- **Responsive** — Works on desktop, tablet, and mobile
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## 🛠 Tech Stack
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React 19 + TypeScript |
+| Build | Vite |
+| Backend | Firebase (Auth + Firestore) |
+| Hosting | Firebase Hosting |
+| Styling | Pure CSS with CSS Variables |
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+---
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## 👥 User Roles
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+| Role | Access |
+|------|--------|
+| **Admin** | Full access — manage judges, teams, scores, unlock missions, view audit log |
+| **Judge** | Score their assigned competition/category only |
+| **Public** | View live scoreboard (no login required) |
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+---
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js 18+
+- Firebase CLI (`npm install -g firebase-tools`)
+
+### Installation
+
+```bash
+git clone https://github.com/yourusername/grc-live-score.git
+cd grc-live-score
+npm install
